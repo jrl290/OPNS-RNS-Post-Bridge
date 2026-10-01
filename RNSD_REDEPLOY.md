@@ -175,10 +175,14 @@ PostInterface registers under a **new interface id on every gateway restart**
 `https://retichat.com/reticulum/health` (`php_interface_registry.recent_online`)
 before running the query, or the count is zero for the wrong reason.
 
-Finally, re-run the end-to-end check:
+Finally, re-run the end-to-end check. It crosses the production bridge, so
+it names the production nodes and says production is meant; without those
+the harness runs on the private chain (since 2026-09-30), where stage 2 has
+no bridge to cross and reports SKIP, not PASS:
 
 ```sh
-cd test-harnesses/distro-pipeline && ./run_all.sh 2
+cd test-harnesses/distro-pipeline && \
+  HARNESS_EXCHANGE_A=selectiv HARNESS_EXCHANGE_B=retichat STAGING_ALLOW_PRODUCTION_PHP=1 ./run_all.sh 2
 ```
 
 ---
