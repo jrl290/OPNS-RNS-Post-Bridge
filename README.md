@@ -131,4 +131,4 @@ the parent Reticulum monorepo. Key rules:
 
 ## License
 
-MIT — see [LICENSE](../Reticulum-rust/LICENSE) for details.
+The scripts in this repository are MIT; see [LICENSE](LICENSE). The `rnsd` they build is [Reticulum-rust](https://github.com/jrl290/Reticulum-rust), a port of Mark Qvist's Reticulum under the Reticulum License.
