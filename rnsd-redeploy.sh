@@ -15,6 +15,9 @@
 #   * builds with --no-default-features --features post-interface (a binary
 #     without post-interface starts, looks healthy, and drops every packet
 #     for retichat.com — 2026-08-10);
+#   * refuses a revision that lacks commits of the installed one (a build of
+#     main took seven commits of a deployed branch off the gateway —
+#     2026-12-16); DROP=1 installs it all the same;
 #   * refuses to install a binary that contains "rebuild with" (the
 #     PostInterface-less error text) or is under 6 MB;
 #   * keeps the outgoing binary as /root/rnsd.prev-<rev-it-contains>;
@@ -116,6 +119,14 @@ say "fetching origin in $TREE"
 cd "$TREE" || die "cannot cd $TREE"
 git fetch origin || die "git fetch failed"
 git checkout -q --detach "$TARGET" || die "cannot check out $TARGET"
+have=$(installed_rev)
+if [ "$have" != unknown ] && [ -z "${DROP:-}" ]; then
+  git cat-file -e "$have^{commit}" 2>/dev/null || die "the installed $have is not in $TREE, so nobody can say what $TARGET would lose (DROP=1 to go on)"
+  if ! git merge-base --is-ancestor "$have" HEAD; then
+    git log --oneline "HEAD..$have"
+    die "$TARGET lacks these commits, which the installed $have has: merge them first (DROP=1 to give them up)"
+  fi
+fi
 rev=$(git rev-parse --short=12 HEAD)
 say "building $(git log --oneline -1)"
 if [ "$rev" = "$(installed_rev)" ] && [ "${FORCE:-}" = "" ]; then
